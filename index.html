@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SafeMix · RdR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,900;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:      #0a0d14;
+  --surface: #111520;
+  --surface2:#161b28;
+  --border:  #1e2535;
+  --border2: #252f42;
+  --text:    #e8edf5;
+  --sub:     #5c6b84;
+  --sub2:    #8896a8;
+  --accent:  #4f9eff;
+  --accent2: #ff5c5c;
+
+  --c-low:  #16a34a; --c-low-bg:  rgba(22,163,74,.12);  --c-low-bd:  rgba(22,163,74,.25);
+  --c-syn:  #0ea5e9; --c-syn-bg:  rgba(14,165,233,.12); --c-syn-bd:  rgba(14,165,233,.25);
+  --c-caut: #d97706; --c-caut-bg: rgba(217,119,6,.12);  --c-caut-bd: rgba(217,119,6,.25);
+  --c-uns:  #ef4444; --c-uns-bg:  rgba(239,68,68,.12);  --c-uns-bd:  rgba(239,68,68,.25);
+  --c-dang: #a855f7; --c-dang-bg: rgba(168,85,247,.15); --c-dang-bd: rgba(168,85,247,.3);
+  --c-none: #334155; --c-none-bg: rgba(30,37,53,.5);    --c-none-bd: rgba(51,65,85,.3);
+  --c-unk:  #374151; --c-unk-bg:  rgba(20,24,32,.5);    --c-unk-bd:  rgba(55,65,81,.2);
+
+  --nav-h: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── SPLASH ─── */
+#splash {
+  position: fixed; inset: 0; z-index: 999;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px;
+  animation: splashOut .4s ease-in 1.6s forwards;
+}
+@keyframes splashOut { to { opacity: 0; pointer-events: none; } }
+
+.splash-logo {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, #1e3a5f, #0f1f38);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  box-shadow: 0 0 40px rgba(79,158,255,.2), 0 8px 32px rgba(0,0,0,.5);
+  animation: logoIn .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes logoIn { from { transform: scale(0.5) rotate(-10deg); opacity: 0; } }
+
+.splash-title {
+  font-size: 28px; font-weight: 900;
+  letter-spacing: -1px; color: #fff;
+  animation: fadeUp .4s ease .3s both;
+}
+.splash-sub {
+  font-size: 13px; color: var(--sub2);
+  letter-spacing: .5px;
+  animation: fadeUp .4s ease .5s both;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } }
+
+/* ─── LAYOUT ─── */
+.app {
+  display: flex; flex-direction: column;
+  height: 100%; overflow: hidden;
+}
+
+/* Top bar */
+.topbar {
+  flex-shrink: 0;
+  padding: 12px 16px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+
+.topbar-logo {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #1e3a5f, #162d4e);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+}
+.topbar-title {
+  font-size: 18px; font-weight: 800;
+  letter-spacing: -.5px; color: #fff; flex: 1;
+}
+.topbar-title span { color: var(--accent); }
+
+.sos-btn {
+  padding: 6px 12px;
+  background: rgba(239,68,68,.1);
+  border: 1px solid rgba(239,68,68,.3);
+  border-radius: 20px;
+  color: #f87171;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .5px;
+  cursor: pointer;
+  text-decoration: none;
+  display: flex; align-items: center; gap: 4px;
+  transition: background .15s;
+}
+.sos-btn:active { background: rgba(239,68,68,.2); }
+
+/* Pages */
+.pages {
+  flex: 1; overflow: hidden;
+  position: relative;
+}
+
+.page {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s ease;
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px);
+}
+.page.active { opacity: 1; pointer-events: all; }
+
+/* Bottom nav */
+.nav {
+  flex-shrink: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  position: relative;
+  z-index: 10;
+}
+
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4px; cursor: pointer; border: none;
+  background: transparent; color: var(--sub);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px; font-weight: 500;
+  letter-spacing: .3px;
+  transition: color .15s;
+  padding-top: 6px;
+}
+.nav-btn .nav-icon {
+  width: 28px; height: 28px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  transition: background .15s, transform .15s;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-btn.active .nav-icon {
+  background: rgba(79,158,255,.12);
+  transform: scale(1.05);
+}
+
+/* ─── HOME PAGE ─── */
+.home-hero {
+  padding: 20px 16px 0;
+  text-align: center;
+}
+.home-hero h2 {
+  font-size: 22px; font-weight: 800;
+  letter-spacing: -.5px; color: #fff;
+  margin-bottom: 6px;
+}
+.home-hero p {
+  font-size: 13px; color: var(--sub2);
+  line-height: 1.6; margin-bottom: 20px;
+}
+
+.warn-banner {
+  margin: 0 16px 20px;
+  background: rgba(239,68,68,.07);
+  border: 1px solid rgba(239,68,68,.2);
+  border-left: 3px solid #ef4444;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px; color: #fca5a5;
+  line-height: 1.65;
+}
+.warn-banner strong { color: #ef4444; font-size: 13px; display: block; margin-bottom: 3px; }
+
+.section-title {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--sub); padding: 0 16px;
+  margin-bottom: 10px;
+}
+
+/* Quick check */
+.quick-card {
+  margin: 0 16px 20px;
+  background: linear-gradient(135deg, #0f1f38, #0d1a30);
+  border: 1px solid rgba(79,158,255,.2);
+  border-radius: 16px;
+  padding: 18px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+  display: flex; align-items: center; gap: 14px;
+}
+.quick-card:active { transform: scale(.98); }
+.quick-card-icon { font-size: 32px; }
+.quick-card-text h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.quick-card-text p  { font-size: 12px; color: #7ba8d0; line-height: 1.4; }
+.quick-card-arrow { margin-left: auto; color: var(--accent); font-size: 20px; }
+
+/* Legend cards */
+.legend-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; padding: 0 16px; margin-bottom: 20px;
+}
+.leg-card {
+  padding: 12px; border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; gap: 10px;
+}
+.leg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.leg-text { font-size: 11px; font-weight: 600; }
+
+/* Rules */
+.rules-list { padding: 0 16px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+.rule-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+}
+.rule-num {
+  width: 22px; height: 22px; border-radius: 7px;
+  background: rgba(79,158,255,.15); color: var(--accent);
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.rule-text { font-size: 12px; color: var(--sub2); line-height: 1.5; }
+.rule-text strong { color: var(--text); display: block; margin-bottom: 1px; font-size: 13px; }
+
+/* ─── CHECK PAGE ─── */
+.check-search {
+  padding: 12px 16px;
+  position: sticky; top: 0; z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.search-box {
+  position: relative;
+  background: var(--surface2);
+  border: 1.5px solid var(--border2);
+  border-radius: 12px;
+  display: flex; align-items: center;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.search-box:focus-within { border-color: var(--accent); }
+.search-box .s-icon { padding: 0 12px; color: var(--sub); font-size: 16px; }
+.search-box input {
+  flex: 1; background: transparent; border: none; outline: none;
+  padding: 12px 0; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 15px;
+  font-weight: 500;
+}
+.search-box input::placeholder { color: var(--sub); }
+.search-box .s-clear {
+  padding: 0 14px; color: var(--sub); font-size: 18px;
+  cursor: pointer; display: none;
+}
+
+/* Substance chips */
+.chips-wrap {
+  padding: 14px 16px 4px;
+}
+.chips-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--sub);
+  margin-bottom: 10px;
+}
+.chips {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.chip {
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border2);
+  border-radius: 20px;
+  font-size: 13px; font-weight: 600; color: var(--sub2);
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.chip:active { transform: scale(.95); }
+.chip.active {
+  background: rgba(79,158,255,.12);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Results */
+.results-wrap {
+  padding: 16px 16px 0;
+}
+.results-top {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 14px;
+}
+.results-top h3 {
+  font-size: 15px; font-weight: 700; color: #fff; flex: 1;
+}
+.results-top .sel-pill {
+  background: rgba(79,158,255,.12);
+  border: 1px solid rgba(79,158,255,.25);
+  border-radius: 20px; padding: 4px 10px;
+  font-size: 12px; font-weight: 700;
+  color: var(--accent);
+  font-family: 'DM Mono', monospace;
+}
+
+.risk-section { margin-bottom: 14px; }
+.risk-header {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--sub);
+  margin-bottom: 7px;
+  display: flex; align-items: center; gap: 6px;
+}
+.risk-header::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.result-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px; border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface); margin-bottom: 8px;
+  cursor: pointer; transition: all .15s;
+  position: relative; overflow: hidden;
+}
+.result-card::after {
+  content: '›';
+  position: absolute; right: 14px;
+  font-size: 18px; color: var(--sub);
+  font-weight: 300;
+}
+.result-card:active { transform: scale(.99); }
+
+.result-card.low  { background: var(--c-low-bg);  border-color: var(--c-low-bd);  }
+.result-card.syn  { background: var(--c-syn-bg);  border-color: var(--c-syn-bd);  }
+.result-card.caut { background: var(--c-caut-bg); border-color: var(--c-caut-bd); }
+.result-card.uns  { background: var(--c-uns-bg);  border-color: var(--c-uns-bd);  }
+.result-card.dang { background: var(--c-dang-bg); border-color: var(--c-dang-bd); }
+.result-card.none { background: var(--c-none-bg); border-color: var(--c-none-bd); }
+.result-card.unk  { background: var(--c-unk-bg);  border-color: var(--c-unk-bd);  }
+
+.rc-icon { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; }
+.rc-info { flex: 1; min-width: 0; }
+.rc-name { font-size: 14px; font-weight: 700; margin-bottom: 2px; color: #fff; }
+.rc-desc { font-size: 11px; color: var(--sub2); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 120px); }
+
+.empty-state {
+  text-align: center; padding: 40px 20px; color: var(--sub);
+}
+.empty-state .e-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 13px; line-height: 1.7; }
+
+/* ─── MATRIX PAGE ─── */
+.matrix-page-inner {
+  padding: 12px 0 0;
+}
+.matrix-scroll {
+  overflow: auto; -webkit-overflow-scrolling: touch;
+  margin: 0;
+}
+table {
+  border-collapse: collapse;
+  width: max-content;
+  font-family: 'DM Mono', monospace;
+}
+.tc { /* corner */
+  background: var(--bg); width: 65px; min-width: 65px;
+  position: sticky; left: 0; top: 0; z-index: 10;
+}
+.th-c { /* col header */
+  background: var(--surface);
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  height: 70px; width: 26px; min-width: 26px;
+  font-family: 'DM Sans', sans-serif; font-weight: 700;
+  font-size: 8px; letter-spacing: .3px; color: var(--sub2);
+  vertical-align: bottom; padding: 3px 1px;
+  position: sticky; top: 0; z-index: 5;
+  border-bottom: 2px solid var(--border2);
+  cursor: pointer; transition: color .15s;
+}
+.th-c:hover { color: var(--accent); }
+.th-r { /* row header */
+  background: var(--surface);
+  font-family: 'DM Sans', sans-serif; font-weight: 700;
+  font-size: 9px; color: var(--sub2);
+  padding: 0 8px; text-align: left;
+  width: 65px; min-width: 65px;
+  white-space: nowrap;
+  position: sticky; left: 0; z-index: 4;
+  border-right: 2px solid var(--border2);
+  cursor: pointer; transition: color .15s;
+}
+.th-r:hover { color: var(--accent); }
+
+td.mc {
+  width: 26px; min-width: 26px; height: 26px;
+  text-align: center; vertical-align: middle;
+  font-size: 9px; font-weight: 700;
+  border: 1px solid rgba(10,15,25,.7);
+  cursor: pointer;
+  transition: filter .1s;
+}
+td.mc:active { filter: brightness(1.6); }
+
+td.mc.low  { background: rgba(22,163,74,.35);   color: #86efac; }
+td.mc.syn  { background: rgba(14,165,233,.3);   color: #7dd3fc; }
+td.mc.caut { background: rgba(217,119,6,.35);   color: #fcd34d; }
+td.mc.uns  { background: rgba(239,68,68,.35);   color: #fca5a5; }
+td.mc.dang { background: rgba(168,85,247,.35);  color: #d8b4fe; }
+td.mc.none { background: rgba(15,22,38,.7);     color: #2d3748; }
+td.mc.same { background: #05080d; color: #111; }
+td.mc.unk  { background: rgba(8,11,18,.8);      color: #1f2937; }
+td.mc.hl   { filter: brightness(1.35); outline: 1px solid rgba(255,255,255,.25); }
+
+.matrix-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ml { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--sub2); }
+.ml-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+/* ─── INFO PAGE ─── */
+.info-section { padding: 14px 16px; }
+.info-section + .info-section { padding-top: 0; }
+
+.info-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.info-card h3 {
+  font-size: 14px; font-weight: 700; color: #fff;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 7px;
+}
+.info-card p, .info-card li {
+  font-size: 12px; color: var(--sub2); line-height: 1.75;
+}
+.info-card ul { padding-left: 0; list-style: none; }
+.info-card li::before { content: '·  '; color: var(--accent); }
+
+.contact-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px;
+  margin-bottom: 8px; text-decoration: none; color: var(--text);
+  transition: border-color .15s;
+}
+.contact-row:active { border-color: var(--accent); }
+.contact-row .ci { font-size: 24px; flex-shrink: 0; }
+.contact-row .cn { font-size: 13px; font-weight: 700; color: #fff; }
+.contact-row .cc { font-size: 11px; color: var(--accent); font-family: 'DM Mono', monospace; margin-top: 1px; }
+.contact-row .arr { margin-left: auto; color: var(--sub); font-size: 18px; }
+
+.emergency-banner {
+  background: rgba(239,68,68,.08);
+  border: 1px solid rgba(239,68,68,.25);
+  border-left: 3px solid #ef4444;
+  border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.emergency-banner h3 { font-size: 14px; font-weight: 700; color: #ef4444; margin-bottom: 6px; }
+.emergency-banner ul { padding-left: 0; list-style: none; }
+.emergency-banner li { font-size: 12px; color: #fca5a5; line-height: 1.75; }
+.emergency-banner li::before { content: '⚠  '; }
+
+/* ─── MODAL ─── */
+.modal-bg {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(6px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s;
+}
+.modal-bg.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  width: 100%; max-width: 480px;
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid var(--border2);
+  padding-bottom: calc(20px + var(--safe-bottom));
+  transform: translateY(100%);
+  transition: transform .25s cubic-bezier(.34,1.1,.64,1);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-bg.open .modal { transform: translateY(0); }
+
+.modal-pill {
+  width: 40px; height: 4px; border-radius: 2px;
+  background: var(--border2); margin: 10px auto 0;
+}
+
+.modal-head {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.modal-emoji { font-size: 28px; }
+.modal-titles { flex: 1; }
+.modal-combo { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.4; }
+.modal-combo span { color: var(--accent); font-family: 'DM Mono', monospace; }
+.modal-badge {
+  margin-top: 5px; display: inline-block;
+  font-size: 10px; font-weight: 700; letter-spacing: .5px;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 20px;
+}
+.modal-badge.low  { background: var(--c-low-bg);  color: #4ade80; border: 1px solid var(--c-low-bd); }
+.modal-badge.syn  { background: var(--c-syn-bg);  color: #38bdf8; border: 1px solid var(--c-syn-bd); }
+.modal-badge.caut { background: var(--c-caut-bg); color: #fbbf24; border: 1px solid var(--c-caut-bd); }
+.modal-badge.uns  { background: var(--c-uns-bg);  color: #f87171; border: 1px solid var(--c-uns-bd); }
+.modal-badge.dang { background: var(--c-dang-bg); color: #d08eff; border: 1px solid var(--c-dang-bd); }
+.modal-badge.none { background: var(--c-none-bg); color: #64748b; border: 1px solid var(--c-none-bd); }
+.modal-badge.unk  { background: var(--c-unk-bg);  color: #6b7280; border: 1px solid var(--c-unk-bd); }
+
+.modal-body { padding: 16px 20px; }
+.modal-desc {
+  font-size: 13px; color: var(--sub2); line-height: 1.7;
+  background: var(--surface2); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 12px;
+  border: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+}
+.modal-tips { display: flex; flex-direction: column; gap: 7px; }
+.modal-tip {
+  display: flex; gap: 8px; font-size: 12px;
+  color: var(--sub2); line-height: 1.5; align-items: flex-start;
+}
+.tip-dot { color: var(--accent); flex-shrink: 0; font-size: 14px; margin-top: -1px; }
+
+.modal-btn {
+  display: block; width: calc(100% - 40px);
+  margin: 4px 20px 0; padding: 14px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 14px; color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 700; letter-spacing: .3px;
+  cursor: pointer; transition: background .15s;
+  text-align: center;
+}
+.modal-btn:active { background: var(--border2); }
+</style>
+</head>
+<body>
+
+<!-- Splash -->
+<div id="splash">
+  <div class="splash-logo">🛡️</div>
+  <div class="splash-title">SafeMix</div>
+  <div class="splash-sub">Réduction des Risques · Free Party</div>
+</div>
+
+<div class="app">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-logo">🛡️</div>
+    <div class="topbar-title">Safe<span>Mix</span></div>
+    <a class="sos-btn" href="tel:15">🚨 15</a>
+  </div>
+
+  <!-- Pages -->
+  <div class="pages">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="home-hero">
+        <h2>Sois en sécurité 🫶</h2>
+        <p>Vérifie les interactions entre substances<br>avant de les combiner.</p>
+      </div>
+
+      <div class="warn-banner">
+        <strong>⚠ Important</strong>
+        Ce guide est un outil de réduction des risques, pas un feu vert. Certaines combinaisons peuvent être fatales. Commence toujours avec des doses réduites.
+      </div>
+
+      <!-- Quick access -->
+      <div class="section-title">Accès rapide</div>
+      <div class="quick-card" onclick="goTo('check')">
+        <div class="quick-card-icon">🔍</div>
+        <div class="quick-card-text">
+          <h3>Vérifier une combinaison</h3>
+          <p>Sélectionne une substance et vois toutes ses interactions classées par risque</p>
+        </div>
+        <div class="quick-card-arrow">›</div>
+      </div>
+
+      <div class="section-title">Niveaux de risque</div>
+      <div class="legend-grid">
+        <div class="leg-card"><div class="leg-dot" style="background:var(--c-low)"></div><div class="leg-text" style="color:#4ade80">Faible risque</div></div>
+        <div class="leg-card"><div class="leg-dot" style="background:var(--c-syn)"></div><div class="leg-text" style="color:#38bdf8">Synergie</div></div>
+        <div class="leg-card"><div class="leg-dot" style="background:var(--c-caut)"></div><div class="leg-text" style="color:#fbbf24">Prudence</div></div>
+        <div class="leg-card"><div class="leg-dot" style="background:var(--c-uns)"></div><div class="leg-text" style="color:#f87171">Non sécuritaire</div></div>
+        <div class="leg-card" style="grid-column:1/-1"><div class="leg-dot" style="background:var(--c-dang)"></div><div class="leg-text" style="color:#d08eff">☠️ Dangereux — éviter absolument</div></div>
+      </div>
+
+      <div class="section-title">Règles essentielles</div>
+      <div class="rules-list">
+        <div class="rule-item"><div class="rule-num">1</div><div class="rule-text"><strong>Ne jamais mélanger seul</strong>Avoir toujours quelqu'un de confiance à proximité</div></div>
+        <div class="rule-item"><div class="rule-num">2</div><div class="rule-text"><strong>Start low, go slow</strong>Commencer avec de petites doses, surtout en combo</div></div>
+        <div class="rule-item"><div class="rule-num">3</div><div class="rule-text"><strong>Hydratation modérée</strong>Boire régulièrement mais sans excès (risque hyponatrémie avec MDMA)</div></div>
+        <div class="rule-item"><div class="rule-num">4</div><div class="rule-text"><strong>Connaître les signes d'urgence</strong>Lèvres bleues, perte de conscience, convulsions → SAMU 15</div></div>
+        <div class="rule-item"><div class="rule-num">5</div><div class="rule-text"><strong>Ne pas recombiner</strong>Attendre que les effets soient passés avant toute prise supplémentaire</div></div>
+      </div>
+    </div>
+
+    <!-- CHECK -->
+    <div class="page" id="page-check">
+      <div class="check-search">
+        <div class="search-box">
+          <div class="s-icon">🔍</div>
+          <input type="text" id="searchInput" placeholder="Chercher une substance..." autocomplete="off" autocorrect="off" spellcheck="false">
+          <div class="s-clear" id="clearBtn" onclick="clearSearch()">✕</div>
+        </div>
+      </div>
+
+      <div class="chips-wrap" id="chipsWrap">
+        <div class="chips-label">Sélectionne une substance</div>
+        <div class="chips" id="chipsGrid"></div>
+      </div>
+
+      <div class="results-wrap" id="resultsWrap" style="display:none">
+        <div class="results-top">
+          <h3>Interactions avec</h3>
+          <div class="sel-pill" id="selPill"></div>
+        </div>
+        <div id="resultsList"></div>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <div class="e-icon">💊</div>
+        <p>Sélectionne une substance ci-dessus<br>pour voir toutes ses interactions</p>
+      </div>
+    </div>
+
+    <!-- MATRIX -->
+    <div class="page" id="page-matrix">
+      <div class="matrix-page-inner">
+        <div class="matrix-legend">
+          <div class="ml"><div class="ml-dot" style="background:rgba(22,163,74,.5)"></div>Faible risque</div>
+          <div class="ml"><div class="ml-dot" style="background:rgba(14,165,233,.5)"></div>Synergie</div>
+          <div class="ml"><div class="ml-dot" style="background:rgba(217,119,6,.5)"></div>Prudence</div>
+          <div class="ml"><div class="ml-dot" style="background:rgba(239,68,68,.5)"></div>Unsafe</div>
+          <div class="ml"><div class="ml-dot" style="background:rgba(168,85,247,.5)"></div>Dangereux</div>
+        </div>
+        <div class="matrix-scroll" id="matrixScroll"></div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="page" id="page-info">
+      <div class="info-section">
+        <div class="emergency-banner">
+          <h3>🚨 Urgence médicale → appeler le 15</h3>
+          <ul>
+            <li>Perte de conscience / impossible à réveiller</li>
+            <li>Respiration lente, irrégulière ou absente</li>
+            <li>Lèvres ou ongles bleutés (cyanose)</li>
+            <li>Convulsions ou corps rigide</li>
+            <li>Température corporelle très élevée</li>
+          </ul>
+        </div>
+
+        <a class="contact-row" href="tel:15"><div class="ci">🚑</div><div><div class="cn">SAMU — Urgences</div><div class="cc">15 · Gratuit</div></div><div class="arr">›</div></a>
+        <a class="contact-row" href="tel:+33800231313"><div class="ci">📞</div><div><div class="cn">Drogues Info Service</div><div class="cc">0800 23 13 13 · Gratuit · 24h/24</div></div><div class="arr">›</div></a>
+        <a class="contact-row" href="tel:3114"><div class="ci">💬</div><div><div class="cn">Numéro national prévention suicide</div><div class="cc">3114 · 24h/24</div></div><div class="arr">›</div></a>
+
+        <div class="info-card">
+          <h3>🌐 Ressources en ligne</h3>
+          <ul>
+            <li>combo.tripsit.me — données complètes</li>
+            <li>psychoactif.org — forum RdR francophone</li>
+            <li>technoplus.org — association RdR festive</li>
+            <li>addictaide.fr — aide aux dépendances</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3>💊 Premiers secours — position latérale de sécurité</h3>
+          <p>Si quelqu'un est inconscient mais respire : place-le en PLS (sur le côté), vérifie la respiration, appelle le 15 et reste avec lui jusqu'à l'arrivée des secours.</p>
+        </div>
+
+        <div class="info-card">
+          <h3>📋 À propos de SafeMix</h3>
+          <p>Données basées sur les recherches de l'équipe TripSit. Fourni à titre éducatif pour la réduction des risques. Ne constitue pas un avis médical. Toujours effectuer des recherches complémentaires.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- Bottom Nav -->
+  <div class="nav">
+    <button class="nav-btn active" data-page="home" onclick="goTo('home')">
+      <div class="nav-icon">🏠</div>Accueil
+    </button>
+    <button class="nav-btn" data-page="check" onclick="goTo('check')">
+      <div class="nav-icon">🔍</div>Vérifier
+    </button>
+    <button class="nav-btn" data-page="matrix" onclick="goTo('matrix')">
+      <div class="nav-icon">📊</div>Tableau
+    </button>
+    <button class="nav-btn" data-page="info" onclick="goTo('info')">
+      <div class="nav-icon">ℹ️</div>Info RdR
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg" onclick="handleModalBgClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head">
+      <div class="modal-emoji" id="mEmoji"></div>
+      <div class="modal-titles">
+        <div class="modal-combo" id="mCombo"></div>
+        <div class="modal-badge" id="mBadge"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-desc" id="mDesc"></div>
+      <div class="modal-tips" id="mTips"></div>
+    </div>
+    <button class="modal-btn" onclick="closeModal()">Fermer</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const SUB = [
+  "Alcool","Stimulants","MDMA","Cocaïne","Amphétamines",
+  "Cannabis","Opioïdes","Benzos","Kétamine","Tramadol",
+  "Caféine","Tabac","LSD","Champignons","DMT",
+  "GHB/GBL","MXE","DXM","N2O","MAOI"
+];
+
+const ICONS = { low:'✅', caut:'⚠️', uns:'🚫', dang:'☠️', syn:'🔵', none:'⚪', unk:'❓' };
+const SYMS  = { low:'✓', caut:'!', uns:'✗', dang:'☠', syn:'↑', none:'·', same:'', unk:'?' };
+const LABELS = {
+  low:'Faible risque', caut:'Prudence', uns:'Non sécuritaire',
+  dang:'Dangereux', syn:'Synergie', none:'Sans interaction', unk:'Inconnu'
+};
+const ORDER = ['dang','uns','caut','low','syn','none','unk'];
+const GROUP = { dang:'☠️ Dangereux', uns:'🚫 Non sécuritaire', caut:'⚠️ Prudence', low:'✅ Faible risque', syn:'🔵 Synergie', none:'⚪ Sans interaction notable', unk:'❓ Inconnu' };
+
+const D=(t,d,tips=[])=>({t,d,tips});
+const n=SUB.length;
+const M=Array.from({length:n},()=>Array(n).fill(null));
+const set=(r,c,data)=>{M[r][c]=M[c][r]=data;};
+
+set(0,1,D('caut','Potentialise les effets dépresseurs, stress cardiovasculaire',['Risque de black-out accru','Surveiller la fréquence cardiaque']));
+set(0,2,D('caut','Déshydratation et toxicité cardiaque augmentées',['MDMA + alcool = surcharge cardiaque','Boire de l\'eau mais pas excessivement']));
+set(0,3,D('caut','Risque cardiovasculaire accru',['Les deux taxent fortement le cœur','Éviter si antécédents cardiaques']));
+set(0,4,D('caut','Risque cardiovasculaire et stress cardiaque',['Combinaison commune mais risquée','Surveiller pouls et tension']));
+set(0,5,D('caut','Amplifie anxiété et paranoïa, sédation accrue',['Peut déclencher un mauvais trip','Réduire les doses des deux']));
+set(0,6,D('dang','Dépression du SNC pouvant être fatale',['RISQUE ÉLEVÉ : les deux dépriment la respiration','Risque d\'arrêt respiratoire pendant le sommeil','NE JAMAIS COMBINER']));
+set(0,7,D('dang','Dépression sévère du système nerveux central',['Risque de coma et de mort','Combinaison extrêmement dangereuse','Ne jamais combiner']));
+set(0,8,D('caut','Risque de vomissements et aspiration',['Peut causer une perte de contrôle moteur sévère']));
+set(0,9,D('dang','Risque de convulsions et de décès',['Tramadol abaisse le seuil épileptique','Alcool + Tramadol = risque élevé de saisies']));
+set(0,10,D('low','Peu d\'interaction notable',[]));
+set(0,11,D('low','Peu d\'interaction notable',[]));
+set(0,12,D('caut','Mauvais trip possible, dépresseur + psychédélique',['Peut intensifier anxiété et paranoïa']));
+set(0,13,D('caut','Mauvais trip possible, mélange déstabilisant',[]));
+set(0,14,D('caut','Peut augmenter l\'intensité des effets',[]));
+set(0,15,D('dang','Risque élevé de coma et de mort',['GHB/GBL + alcool est une combinaison très mortelle','Très faible marge entre dose récréative et dose létale']));
+set(0,16,D('caut','Dissociation amplifiée, sédation',['Risque de vomissements et aspiration']));
+set(0,17,D('dang','Toxicité du SNC, risque de convulsions',['Éviter absolument']));
+set(0,18,D('low','Peu d\'interaction notable',[]));
+set(0,19,D('dang','Crise hypertensive possible avec certains MAOI',['Les MAOI interagissent avec la tyramine dans l\'alcool']));
+set(1,2,D('caut','Cardiotoxicité accrue, hyperthermie',['Surcharge cardiaque importante','Surveiller fréquence cardiaque et température']));
+set(1,3,D('uns','Stimulation cardiaque excessive, arythmies',['Risque d\'infarctus','Combinaison très risquée pour le cœur']));
+set(1,4,D('low','Effets similaires — attention aux doses cumulées',['Ne pas doubler les doses']));
+set(1,5,D('caut','Paranoïa et anxiété amplifiées',['Peut déclencher paranoïa sévère']));
+set(1,6,D('caut','Masque les effets dépresseurs — risque de surdose opioïde',['Les stimulants peuvent masquer la sédation']));
+set(1,7,D('caut','Interactions complexes, stress cardiovasculaire',[]));
+set(1,8,D('caut','Stress cardiovasculaire',[]));
+set(1,9,D('caut','Risque de convulsions et syndrome sérotoninergique',[]));
+set(1,10,D('low','Légère synergie stimulante',[]));
+set(1,11,D('none','Peu d\'interaction notable',[]));
+set(1,12,D('caut','Anxiété et paranoïa très probables',['Mauvais trip probable']));
+set(1,13,D('caut','Anxiété et agitation accrues',[]));
+set(1,14,D('caut','Surcharge mentale possible',[]));
+set(1,15,D('caut','Risque cardiovasculaire',[]));
+set(1,16,D('caut','Effets imprévisibles',[]));
+set(1,17,D('caut','DXM a des propriétés sérotoninergiques',[]));
+set(1,18,D('none','Peu d\'interaction notable',[]));
+set(1,19,D('dang','Crise hypertensive grave',['MAOI + stimulants = extrêmement dangereux','Peut être fatal']));
+set(2,3,D('uns','Neurotoxicité accrue, cardiotoxicité sévère',['Les deux sont très cardiotoxiques ensemble']));
+set(2,4,D('uns','Hyperthermie, risque sérotoninergique',['Surveiller la température corporelle']));
+set(2,5,D('caut','Paranoïa possible, effets amplifiés',['Commencer par très peu de cannabis']));
+set(2,6,D('dang','Syndrome sérotoninergique possible',['Combinaison imprévisible et dangereuse']));
+set(2,7,D('uns','Risque respiratoire, effets contradictoires',['MDMA stimulant + Benzo dépresseur']));
+set(2,8,D('caut','Peut augmenter la neurotoxicité du MDMA',[]));
+set(2,9,D('dang','Syndrome sérotoninergique très probable',['Convulsions et hyperthermie possibles']));
+set(2,10,D('caut','Arythmies cardiaques possibles',[]));
+set(2,11,D('none','Peu d\'interaction notable',[]));
+set(2,12,D('caut','Surcharge sensorielle et cognitive intense',['Réduire fortement les doses']));
+set(2,13,D('caut','Surcharge émotionnelle, effets très intenses',[]));
+set(2,14,D('caut','Effets psychédéliques amplifiés',[]));
+set(2,15,D('dang','Risque de mort — combinaison extrêmement dangereuse',['GHB + MDMA est une combinaison mortelle documentée']));
+set(2,16,D('caut','Neurotoxicité potentielle accrue',[]));
+set(2,17,D('dang','Syndrome sérotoninergique très probable',['DXM + MDMA : hyperthermie, convulsions, risque de mort']));
+set(2,18,D('none','Peu d\'interaction notable',[]));
+set(2,19,D('dang','Syndrome sérotoninergique grave ou fatal',['MAOI + MDMA = combinaison potentiellement mortelle','À éviter absolument']));
+set(3,4,D('uns','Cardiotoxicité sévère — stimulation excessive',['Les deux sont cardiotoxiques','Risque d\'arythmie et d\'infarctus']));
+set(3,5,D('caut','Paranoïa très probable',[]));
+set(3,6,D('caut','Masque les signes de surdose d\'opioïdes',[]));
+set(3,7,D('caut','Effets contradictoires',[]));
+set(3,8,D('caut','Stress cardiaque important',[]));
+set(3,9,D('dang','Convulsions et crise cardiaque possibles',[]));
+set(3,10,D('none','Peu d\'interaction notable',[]));
+set(3,11,D('none','Peu d\'interaction notable',[]));
+set(3,12,D('caut','Paranoïa très probable',[]));
+set(3,13,D('caut','Paranoïa intense probable',[]));
+set(3,14,D('caut','Prudence',[]));
+set(3,15,D('dang','Risque cardiovasculaire majeur',[]));
+set(3,16,D('caut','Prudence',[]));
+set(3,17,D('caut','Prudence',[]));
+set(3,18,D('none','Peu d\'interaction notable',[]));
+set(3,19,D('dang','Crise hypertensive',[]));
+set(4,5,D('caut','Paranoïa et anxiété possibles',[]));
+set(4,6,D('caut','Masque les effets dépresseurs des opioïdes',[]));
+set(4,7,D('caut','Interactions complexes',[]));
+set(4,8,D('caut','Stress cardiovasculaire',[]));
+set(4,9,D('caut','Neurotoxicité et risque sérotoninergique',[]));
+set(4,10,D('low','Légère synergie',[]));
+set(4,11,D('none','Peu d\'interaction notable',[]));
+set(4,12,D('caut','Anxiété et paranoïa possibles',[]));
+set(4,13,D('caut','Anxiété accrue',[]));
+set(4,14,D('caut','Prudence',[]));
+set(4,15,D('caut','Prudence',[]));
+set(4,16,D('caut','Prudence',[]));
+set(4,17,D('caut','Prudence',[]));
+set(4,18,D('none','Peu d\'interaction notable',[]));
+set(4,19,D('dang','Crise hypertensive potentiellement fatale',['MAOI + amphétamines = extrêmement dangereux']));
+set(5,6,D('caut','Sédation accrue, interactions imprévisibles',[]));
+set(5,7,D('caut','Sédation accrue',[]));
+set(5,8,D('caut','Dissociation amplifiée, anxiété possible',[]));
+set(5,9,D('caut','Nausées amplifiées',[]));
+set(5,10,D('none','Peu d\'interaction notable',[]));
+set(5,11,D('none','Peu d\'interaction notable',[]));
+set(5,12,D('caut','Mauvais trip et paranoïa très probables',['Le cannabis multiplie le risque de mauvais trip']));
+set(5,13,D('caut','Mauvais trip et paranoïa très probables',[]));
+set(5,14,D('caut','Intensité très accrue',[]));
+set(5,15,D('dang','Amnésie et incapacitation sévère',['GHB + Cannabis = perte de contrôle totale']));
+set(5,16,D('caut','Dissociation amplifiée',[]));
+set(5,17,D('caut','Effets imprévisibles',[]));
+set(5,18,D('none','Peu d\'interaction notable',[]));
+set(5,19,D('caut','Prudence',[]));
+set(6,7,D('dang','Dépression respiratoire fatale',['COMBINAISON MORTELLE très fréquente','Synergisme dépresseur du SNC','NE JAMAIS COMBINER']));
+set(6,8,D('dang','Dépression sévère du SNC',['Les deux dépriment la respiration','Risque de coma']));
+set(6,9,D('dang','Convulsions et mort possible',['Tramadol + opioïdes = risque de convulsions']));
+set(6,10,D('caut','Légère interaction',[]));
+set(6,11,D('none','Peu d\'interaction notable',[]));
+set(6,12,D('unk','Données insuffisantes',[]));
+set(6,13,D('unk','Données insuffisantes',[]));
+set(6,14,D('unk','Données insuffisantes',[]));
+set(6,15,D('dang','Coma possible, dépression SNC majeure',[]));
+set(6,16,D('dang','Dépression du SNC',[]));
+set(6,17,D('dang','Dépression du SNC',[]));
+set(6,18,D('unk','Données insuffisantes',[]));
+set(6,19,D('dang','Surdosage opioïde amplifié',[]));
+set(7,8,D('dang','Dépression du SNC sévère, risque de coma',[]));
+set(7,9,D('dang','Convulsions au sevrage, risque de mort',[]));
+set(7,10,D('none','Peu d\'interaction notable',[]));
+set(7,11,D('none','Peu d\'interaction notable',[]));
+set(7,12,D('unk','Données insuffisantes',[]));
+set(7,13,D('unk','Données insuffisantes',[]));
+set(7,14,D('unk','Données insuffisantes',[]));
+set(7,15,D('dang','Coma et mort possibles',[]));
+set(7,16,D('dang','Dépression sévère du SNC',[]));
+set(7,17,D('dang','Dépression du SNC',[]));
+set(7,18,D('unk','Données insuffisantes',[]));
+set(7,19,D('caut','Prudence',[]));
+set(8,9,D('dang','Dépression du SNC et convulsions',[]));
+set(8,10,D('none','Peu d\'interaction notable',[]));
+set(8,11,D('none','Peu d\'interaction notable',[]));
+set(8,12,D('caut','Dissociation extrême, expérience très intense',['Avoir un trip-sitter','Réduire fortement les doses']));
+set(8,13,D('caut','Dissociation extrême',[]));
+set(8,14,D('caut','Prudence',[]));
+set(8,15,D('dang','Incapacitation totale',[]));
+set(8,16,D('syn','Effets dissociatifs fortement amplifiés',['Deux dissociatifs ensemble = effets très intenses','Réduire les doses']));
+set(8,17,D('syn','Effets dissociatifs amplifiés',[]));
+set(8,18,D('none','Peu d\'interaction notable',[]));
+set(8,19,D('dang','Crise hypertensive possible',[]));
+set(9,10,D('none','Peu d\'interaction notable',[]));
+set(9,11,D('none','Peu d\'interaction notable',[]));
+set(9,12,D('unk','Données insuffisantes',[]));
+set(9,13,D('unk','Données insuffisantes',[]));
+set(9,14,D('unk','Données insuffisantes',[]));
+set(9,15,D('dang','Risque sérotoninergique et dépression SNC',[]));
+set(9,16,D('dang','Dépression du SNC',[]));
+set(9,17,D('dang','Syndrome sérotoninergique très probable',[]));
+set(9,18,D('unk','Données insuffisantes',[]));
+set(9,19,D('dang','Syndrome sérotoninergique potentiellement fatal',[]));
+set(10,11,D('syn','Synergie stimulante légère',[]));
+set(10,12,D('none','Peu d\'interaction notable',[]));
+set(10,13,D('none','Peu d\'interaction notable',[]));
+set(10,14,D('none','Peu d\'interaction notable',[]));
+set(10,15,D('none','Peu d\'interaction notable',[]));
+set(10,16,D('none','Peu d\'interaction notable',[]));
+set(10,17,D('none','Peu d\'interaction notable',[]));
+set(10,18,D('none','Peu d\'interaction notable',[]));
+set(10,19,D('caut','Prudence',[]));
+set(11,12,D('none','Peu d\'interaction notable',[]));
+set(11,13,D('none','Peu d\'interaction notable',[]));
+set(11,14,D('none','Peu d\'interaction notable',[]));
+set(11,15,D('none','Peu d\'interaction notable',[]));
+set(11,16,D('none','Peu d\'interaction notable',[]));
+set(11,17,D('none','Peu d\'interaction notable',[]));
+set(11,18,D('none','Peu d\'interaction notable',[]));
+set(11,19,D('caut','Prudence',[]));
+set(12,13,D('syn','Effets psychédéliques fortement amplifiés',['Expérience très intense et longue','Réduire fortement les doses','Avoir un trip-sitter']));
+set(12,14,D('syn','Effets psychédéliques amplifiés',[]));
+set(12,15,D('dang','Incapacitation totale possible',[]));
+set(12,16,D('caut','Dissociation et confusion intenses',[]));
+set(12,17,D('caut','Effets imprévisibles',[]));
+set(12,18,D('syn','Légère synergie, effets amplifiés',[]));
+set(12,19,D('dang','Crise hypertensive grave',['MAOI + LSD = extrêmement dangereux']));
+set(13,14,D('syn','Effets psychédéliques amplifiés',[]));
+set(13,15,D('dang','Incapacitation',[]));
+set(13,16,D('caut','Dissociation',[]));
+set(13,17,D('caut','Prudence',[]));
+set(13,18,D('syn','Légère synergie',[]));
+set(13,19,D('dang','Crise hypertensive grave',[]));
+set(14,15,D('unk','Données insuffisantes',[]));
+set(14,16,D('unk','Données insuffisantes',[]));
+set(14,17,D('unk','Données insuffisantes',[]));
+set(14,18,D('unk','Données insuffisantes',[]));
+set(14,19,D('dang','Crise hypertensive sévère',['DMT + MAOI = Ayahuasca — intensité extrême','Nécessite un cadre sécurisé']));
+set(15,16,D('dang','Dépression du SNC',[]));
+set(15,17,D('dang','Dépression du SNC',[]));
+set(15,18,D('unk','Données insuffisantes',[]));
+set(15,19,D('caut','Prudence',[]));
+set(16,17,D('syn','Effets dissociatifs amplifiés',[]));
+set(16,18,D('unk','Données insuffisantes',[]));
+set(16,19,D('dang','Crise hypertensive',[]));
+set(17,18,D('unk','Données insuffisantes',[]));
+set(17,19,D('dang','Syndrome sérotoninergique',[]));
+set(18,19,D('unk','Données insuffisantes',[]));
+for(let i=0;i<n;i++) M[i][i]={t:'same',d:'',tips:[]};
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function goTo(pg) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+pg).classList.add('active');
+  document.querySelector(`[data-page="${pg}"]`).classList.add('active');
+  if(pg === 'matrix' && !document.getElementById('matrixScroll').firstChild) buildMatrix();
+}
+
+// ══════════════════════════════════════════════
+// CHIPS & SEARCH
+// ══════════════════════════════════════════════
+let selIdx = null;
+
+const chipsGrid = document.getElementById('chipsGrid');
+SUB.forEach((name, i) => {
+  const chip = document.createElement('div');
+  chip.className = 'chip'; chip.textContent = name; chip.dataset.idx = i;
+  chip.addEventListener('click', () => selectSub(i));
+  chipsGrid.appendChild(chip);
+});
+
+function selectSub(idx) {
+  selIdx = idx;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', +c.dataset.idx === idx));
+  document.getElementById('selPill').textContent = SUB[idx];
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('resultsWrap').style.display = 'block';
+  renderResults(idx);
+  document.getElementById('page-check').scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderResults(idx) {
+  const list = document.getElementById('resultsList');
+  list.innerHTML = '';
+  const groups = {};
+  ORDER.forEach(t => groups[t]=[]);
+  SUB.forEach((name,i) => {
+    if(i===idx) return;
+    const d = M[idx][i];
+    if(!d || d.t==='same') return;
+    groups[d.t].push({i,name,d});
+  });
+  ORDER.forEach(type => {
+    const items = groups[type];
+    if(!items.length) return;
+    const gh = document.createElement('div');
+    gh.className = 'risk-header';
+    gh.textContent = GROUP[type];
+    list.appendChild(gh);
+    const sec = document.createElement('div');
+    sec.className = 'risk-section';
+    items.forEach(({i,name,d}) => {
+      const card = document.createElement('div');
+      card.className = `result-card ${type}`;
+      card.innerHTML = `
+        <div class="rc-icon">${ICONS[type]||'❓'}</div>
+        <div class="rc-info">
+          <div class="rc-name">${name}</div>
+          <div class="rc-desc">${d.d}</div>
+        </div>`;
+      card.addEventListener('click', () => openModal(SUB[idx], name, d));
+      sec.appendChild(card);
+    });
+    list.appendChild(sec);
+  });
+}
+
+// Search
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  document.getElementById('clearBtn').style.display = q ? 'flex' : 'none';
+  if(!q) {
+    document.querySelectorAll('.chip').forEach(c => c.style.display='');
+    document.getElementById('chipsWrap').querySelector('.chips-label').textContent = 'Sélectionne une substance';
+    return;
+  }
+  document.querySelectorAll('.chip').forEach(c => {
+    const match = c.textContent.toLowerCase().includes(q);
+    c.style.display = match ? '' : 'none';
+  });
+  document.getElementById('chipsWrap').querySelector('.chips-label').textContent = 'Résultats de recherche';
+});
+function clearSearch() {
+  searchInput.value = '';
+  document.getElementById('clearBtn').style.display = 'none';
+  document.querySelectorAll('.chip').forEach(c => c.style.display='');
+  document.getElementById('chipsWrap').querySelector('.chips-label').textContent = 'Sélectionne une substance';
+}
+
+// ══════════════════════════════════════════════
+// MATRIX
+// ══════════════════════════════════════════════
+function buildMatrix() {
+  const wrap = document.getElementById('matrixScroll');
+  const tbl = document.createElement('table');
+  const thead = document.createElement('thead');
+  const hrow = document.createElement('tr');
+  const corner = document.createElement('th'); corner.className='tc'; hrow.appendChild(corner);
+  SUB.forEach((name,ci) => {
+    const th = document.createElement('th'); th.className='th-c'; th.textContent=name;
+    th.addEventListener('click', () => selectSub(ci) || goTo('check'));
+    hrow.appendChild(th);
+  });
+  thead.appendChild(hrow); tbl.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  SUB.forEach((rname,ri) => {
+    const tr = document.createElement('tr');
+    const rh = document.createElement('td'); rh.className='th-r'; rh.textContent=rname;
+    rh.addEventListener('click', () => { selectSub(ri); goTo('check'); });
+    tr.appendChild(rh);
+    SUB.forEach((cname,ci) => {
+      const td = document.createElement('td'); td.className='mc';
+      const d = M[ri][ci];
+      if(d && d.t!=='same') {
+        td.classList.add(d.t); td.textContent=SYMS[d.t]||'';
+        td.addEventListener('click', () => { openModal(rname,cname,d); hlCell(ri,ci,tbl); });
+      } else td.classList.add('same');
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody); wrap.appendChild(tbl);
+}
+
+function hlCell(r,c,tbl) {
+  tbl.querySelectorAll('.mc').forEach((el,k) => {
+    const ri=Math.floor(k/n), ci=k%n;
+    el.classList.toggle('hl', ri===r||ci===c);
+  });
+}
+
+// ══════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════
+function openModal(sA, sB, data) {
+  document.getElementById('mEmoji').textContent = ICONS[data.t]||'❓';
+  document.getElementById('mCombo').innerHTML = `<span>${sA}</span> <span style="color:var(--sub)">+</span> <span>${sB}</span>`;
+  const badge = document.getElementById('mBadge');
+  badge.textContent = LABELS[data.t]||data.t;
+  badge.className = `modal-badge ${data.t}`;
+  document.getElementById('mDesc').textContent = data.d||'Données insuffisantes.';
+  document.getElementById('mTips').innerHTML = (data.tips||[]).map(t =>
+    `<div class="modal-tip"><span class="tip-dot">›</span><span>${t}</span></div>`
+  ).join('');
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+function handleModalBgClick(e) { if(e.target===document.getElementById('modalBg')) closeModal(); }
+</script>
+</body>
+</html>
